@@ -561,10 +561,10 @@ export const RouteMap: React.FC<RouteMapProps> = ({
           onClick={() => setMapTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
           aria-label={isDark ? 'Switch to light map' : 'Switch to dark map'}
           title={isDark ? 'Switch to light map' : 'Switch to dark map'}
-          className={`flex items-center justify-center w-9 h-9 p-2.5 rounded-full border backdrop-blur-md shadow-lg transition-colors ${
+          className={`flex items-center justify-center w-9 h-9 p-2.5 rounded-full border backdrop-blur-md shadow-lg opacity-70 hover:opacity-100 transition-all ${
             isDark
-              ? 'bg-[#080c18]/92 border-white/15 text-white hover:text-slate-200 hover:bg-white/10'
-              : 'bg-white/95 border-slate-900/12 text-black hover:text-slate-700 hover:bg-slate-100'
+              ? 'bg-[#080c18]/85 border-white/12 text-white hover:bg-white/10'
+              : 'bg-white/90 border-slate-900/12 text-black hover:bg-slate-100'
           }`}
         >
           <span className="material-symbols-rounded text-[13px]">
@@ -577,10 +577,10 @@ export const RouteMap: React.FC<RouteMapProps> = ({
           onClick={handleLiveLocation}
           aria-label="Use my live location"
           title="Use my live location"
-          className={`flex items-center justify-center w-9 h-9 p-2.5 rounded-full border backdrop-blur-md shadow-lg transition-colors ${
+          className={`flex items-center justify-center w-9 h-9 p-2.5 rounded-full border backdrop-blur-md shadow-lg opacity-70 hover:opacity-100 transition-all ${
             isDark
-              ? 'bg-[#080c18]/92 border-white/15 text-sky-400 hover:text-sky-300 hover:bg-white/10'
-              : 'bg-white/95 border-slate-900/12 text-sky-600 hover:text-sky-700 hover:bg-slate-100'
+              ? 'bg-[#080c18]/85 border-white/12 text-sky-400 hover:bg-white/10'
+              : 'bg-white/90 border-slate-900/12 text-sky-600 hover:bg-slate-100'
           }`}
         >
           <span
