@@ -223,10 +223,10 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen flex flex-col bg-[#03050a] bg-texture text-slate-100 overflow-x-clip">
-      {/* Soft top ambient halo */}
+      {/* Soft top ambient halo — moves smoothly with page scroll */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -top-40 left-1/2 -translate-x-1/2 w-[960px] h-[520px] rounded-full opacity-70 blur-3xl"
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[960px] h-[520px] rounded-full opacity-70 blur-3xl"
         style={{
           background:
             'radial-gradient(circle, rgba(59,130,246,0.18) 0%, rgba(14,165,233,0.06) 45%, transparent 72%)',
