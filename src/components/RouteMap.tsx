@@ -27,7 +27,14 @@ interface RouteMapProps {
   className?: string;
 }
 
-const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const ESRI_DARK_BASE =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const ESRI_DARK_LABELS =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+const ESRI_LIGHT_BASE =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const ESRI_LIGHT_LABELS =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
 const INDIA_CENTER: [number, number] = [22.5, 79.0];
 
 // Bright luminous colors for dark map (default) and high-contrast colors for light map
@@ -405,9 +412,15 @@ export const RouteMap: React.FC<RouteMapProps> = ({
       >
         <ZoomControl position="topright" />
         <TileLayer
-          url={OSM_TILES}
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          maxZoom={19}
+          key={`base-${mapTheme}`}
+          url={isDark ? ESRI_DARK_BASE : ESRI_LIGHT_BASE}
+          attribution='Tiles &copy; Esri'
+          maxZoom={16}
+        />
+        <TileLayer
+          key={`labels-${mapTheme}`}
+          url={isDark ? ESRI_DARK_LABELS : ESRI_LIGHT_LABELS}
+          maxZoom={16}
         />
 
         <MapClickHandler pinTarget={pinTarget} onPick={onMapPick} />
