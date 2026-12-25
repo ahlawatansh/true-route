@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   MapContainer,
   Marker,
@@ -27,14 +27,66 @@ interface RouteMapProps {
   className?: string;
 }
 
-const ESRI_DARK_BASE =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
-const ESRI_DARK_LABELS =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
-const ESRI_LIGHT_BASE =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
-const ESRI_LIGHT_LABELS =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+type MapStyleId = 'dark' | 'light' | 'satellite' | 'street';
+
+interface MapStyleConfig {
+  id: MapStyleId;
+  label: string;
+  baseUrl: string;
+  labelsUrl?: string;
+  attribution: string;
+  maxZoom: number;
+  isDarkUi: boolean;
+  swatch: string;
+}
+
+const MAP_STYLES: MapStyleConfig[] = [
+  {
+    id: 'dark',
+    label: 'Dark',
+    baseUrl:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    labelsUrl:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 16,
+    isDarkUi: true,
+    swatch: 'linear-gradient(135deg, #1e293b 0%, #090d16 100%)',
+  },
+  {
+    id: 'light',
+    label: 'Light',
+    baseUrl:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    labelsUrl:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 16,
+    isDarkUi: false,
+    swatch: 'linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%)',
+  },
+  {
+    id: 'satellite',
+    label: 'Satellite',
+    baseUrl:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    labelsUrl:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 18,
+    isDarkUi: true,
+    swatch: 'linear-gradient(135deg, #14532d 0%, #1e3a8a 100%)',
+  },
+  {
+    id: 'street',
+    label: 'Street',
+    baseUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '&copy; OpenStreetMap',
+    maxZoom: 19,
+    isDarkUi: false,
+    swatch: 'linear-gradient(135deg, #fef3c7 0%, #93c5fd 100%)',
+  },
+];
 const INDIA_CENTER: [number, number] = [22.5, 79.0];
 
 // Bright luminous colors for dark map (default) and high-contrast colors for light map
@@ -216,13 +268,30 @@ export const RouteMap: React.FC<RouteMapProps> = ({
   onSelectMode,
   className = '',
 }) => {
-  // Default: dark map theme, toggleable to light
-  const [mapTheme, setMapTheme] = useState<'dark' | 'light'>('dark');
+  // Default: Esri Dark Gray Canvas; 4-style switcher (Dark, Light, Satellite, Street)
+  const [mapStyleId, setMapStyleId] = useState<MapStyleId>('dark');
+  const [layersOpen, setLayersOpen] = useState(false);
+  const layersRef = useRef<HTMLDivElement>(null);
   const [locating, setLocating] = useState(false);
   const [liveCoords, setLiveCoords] = useState<[number, number] | null>(null);
   const [locError, setLocError] = useState<string | null>(null);
-  const isDark = mapTheme === 'dark';
+
+  const activeStyle = useMemo(
+    () => MAP_STYLES.find((s) => s.id === mapStyleId) ?? MAP_STYLES[0],
+    [mapStyleId]
+  );
+  const isDark = activeStyle.isDarkUi;
   const palette = isDark ? DARK_ROUTE_COLORS : LIGHT_ROUTE_COLORS;
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (layersRef.current && !layersRef.current.contains(e.target as Node)) {
+        setLayersOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
 
   const fromIcon = useMemo(
     () =>
@@ -401,7 +470,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({
       } ${className}`}
     >
       <div
-        className={`w-full h-full ${isDark ? 'tr-map-blend-dark' : ''}`}
+        className={`w-full h-full ${mapStyleId === 'dark' ? 'tr-map-blend-dark' : ''}`}
       >
         <MapContainer
         center={INDIA_CENTER}
@@ -412,16 +481,18 @@ export const RouteMap: React.FC<RouteMapProps> = ({
       >
         <ZoomControl position="topright" />
         <TileLayer
-          key={`base-${mapTheme}`}
-          url={isDark ? ESRI_DARK_BASE : ESRI_LIGHT_BASE}
-          attribution='Tiles &copy; Esri'
-          maxZoom={16}
+          key={`base-${activeStyle.id}`}
+          url={activeStyle.baseUrl}
+          attribution={activeStyle.attribution}
+          maxZoom={activeStyle.maxZoom}
         />
-        <TileLayer
-          key={`labels-${mapTheme}`}
-          url={isDark ? ESRI_DARK_LABELS : ESRI_LIGHT_LABELS}
-          maxZoom={16}
-        />
+        {activeStyle.labelsUrl && (
+          <TileLayer
+            key={`labels-${activeStyle.id}`}
+            url={activeStyle.labelsUrl}
+            maxZoom={activeStyle.maxZoom}
+          />
+        )}
 
         <MapClickHandler pinTarget={pinTarget} onPick={onMapPick} />
         <MapViewportSync from={from} to={to} />
@@ -597,8 +668,8 @@ export const RouteMap: React.FC<RouteMapProps> = ({
         </MapContainer>
       </div>
 
-      {/* Subtle inner edge fade overlay blending map into #03050a canvas */}
-      {isDark && (
+      {/* Subtle inner edge fade overlay blending dark canvas into #03050a */}
+      {mapStyleId === 'dark' && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[350]"
@@ -608,33 +679,17 @@ export const RouteMap: React.FC<RouteMapProps> = ({
         />
       )}
 
-      {/* Top-left circular Dark/Light toggle + Live Location button */}
+      {/* Top-left circular Live Location button */}
       <div className="absolute top-3.5 left-3.5 z-[400] flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={() => setMapTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-          aria-label={isDark ? 'Switch to light map' : 'Switch to dark map'}
-          title={isDark ? 'Switch to light map' : 'Switch to dark map'}
-          className={`flex items-center justify-center w-9 h-9 p-2.5 rounded-full border backdrop-blur-md shadow-lg opacity-70 hover:opacity-100 transition-all ${
-            isDark
-              ? 'bg-[#080c18]/85 border-white/12 text-white hover:bg-white/10'
-              : 'bg-white/90 border-slate-900/12 text-black hover:bg-slate-100'
-          }`}
-        >
-          <span className="material-symbols-rounded text-[13px]">
-            {isDark ? 'light_mode' : 'dark_mode'}
-          </span>
-        </button>
-
         <button
           type="button"
           onClick={handleLiveLocation}
           aria-label="Use my live location"
           title="Use my live location"
-          className={`flex items-center justify-center w-9 h-9 p-2.5 rounded-full border backdrop-blur-md shadow-lg opacity-70 hover:opacity-100 transition-all ${
+          className={`flex items-center justify-center w-9 h-9 p-2.5 rounded-full border backdrop-blur-md shadow-lg opacity-75 hover:opacity-100 transition-all ${
             isDark
-              ? 'bg-[#080c18]/85 border-white/12 text-sky-400 hover:bg-white/10'
-              : 'bg-white/90 border-slate-900/12 text-sky-600 hover:bg-slate-100'
+              ? 'bg-[#080c18]/85 border-white/12 hover:bg-white/10'
+              : 'bg-white/90 border-slate-900/12 hover:bg-slate-100'
           }`}
         >
           <span
@@ -660,6 +715,66 @@ export const RouteMap: React.FC<RouteMapProps> = ({
             {locError}
           </div>
         )}
+      </div>
+
+      {/* Bottom-right Google Maps-style 4-map Layers Toggle */}
+      <div ref={layersRef} className="absolute bottom-7 right-3 z-[400] flex flex-col items-end gap-2">
+        {layersOpen && (
+          <div
+            className={`flex items-center gap-1.5 p-1.5 rounded-2xl border backdrop-blur-md shadow-xl ${
+              isDark
+                ? 'bg-[#080c18]/92 border-white/14'
+                : 'bg-white/95 border-slate-900/12'
+            }`}
+          >
+            {MAP_STYLES.map((style) => {
+              const selected = style.id === mapStyleId;
+              return (
+                <button
+                  key={style.id}
+                  type="button"
+                  onClick={() => {
+                    setMapStyleId(style.id);
+                    setLayersOpen(false);
+                  }}
+                  className={`flex flex-col items-center gap-1 p-1.5 rounded-xl transition-all ${
+                    selected
+                      ? isDark
+                        ? 'bg-white/12 text-white ring-1 ring-blue-400/70'
+                        : 'bg-blue-50 text-blue-700 ring-1 ring-blue-500/60'
+                      : isDark
+                      ? 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+                      : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100'
+                  }`}
+                >
+                  <span
+                    className="w-9 h-7 rounded-lg border border-white/15 block"
+                    style={{ background: style.swatch }}
+                  />
+                  <span className="text-[10px] font-medium leading-none">
+                    {style.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setLayersOpen((v) => !v)}
+          aria-label="Change map style"
+          title="Map layers"
+          className={`flex items-center justify-center w-9 h-9 rounded-full border backdrop-blur-md shadow-lg opacity-80 hover:opacity-100 transition-all ${
+            layersOpen
+              ? 'bg-blue-500 border-blue-400 text-[#020308]'
+              : isDark
+              ? 'bg-[#080c18]/88 border-white/12 text-slate-200 hover:bg-white/10'
+              : 'bg-white/92 border-slate-900/12 text-slate-800 hover:bg-slate-100'
+          }`}
+        >
+          <span className="material-symbols-rounded text-[15px]">layers</span>
+        </button>
       </div>
 
       {/* Mode legend matching active map theme */}
