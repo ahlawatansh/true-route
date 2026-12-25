@@ -245,7 +245,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({
 
   const handleLiveLocation = () => {
     if (!navigator.geolocation) {
-      setLocError('Location unavailable — drop a pin on map');
+      setLocError('Location unavailable — drop your pin on the map');
       window.setTimeout(() => setLocError(null), 4000);
       return;
     }
@@ -253,25 +253,66 @@ export const RouteMap: React.FC<RouteMapProps> = ({
     setLocError(null);
     setLocating(true);
 
+    let finished = false;
+    let watchId: number | null = null;
+    const cleanup = () => {
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+    };
+
+    const fail = (msg: string) => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      setLocating(false);
+      setLocError(msg);
+      window.setTimeout(() => setLocError(null), 4500);
+    };
+
+    const succeed = (pos: GeolocationPosition) => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      const { latitude, longitude } = pos.coords;
+      setLiveCoords([latitude, longitude]);
+      setLocating(false);
+      onUseLiveLocation(latitude, longitude);
+    };
+
+    const fallbackWatch = () => {
+      const hardTimer = window.setTimeout(() => {
+        fail('Location unavailable — drop your pin on the map');
+      }, 10000);
+
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          window.clearTimeout(hardTimer);
+          succeed(pos);
+        },
+        (watchErr) => {
+          if (watchErr.code === watchErr.PERMISSION_DENIED) {
+            window.clearTimeout(hardTimer);
+            fail('Location permission denied — allow in site settings');
+          }
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+      );
+    };
+
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude, longitude } = pos.coords;
-        setLiveCoords([latitude, longitude]);
-        setLocating(false);
-        onUseLiveLocation(latitude, longitude);
-      },
+      succeed,
       (err) => {
-        setLocating(false);
         if (err.code === err.PERMISSION_DENIED) {
-          setLocError('Location permission denied — allow in site settings');
-        } else if (err.code === err.TIMEOUT) {
-          setLocError('Location timed out — drop your pin on the map');
-        } else {
-          setLocError('Location unavailable — drop your pin on the map');
+          fail('Location permission denied — allow in site settings');
+          return;
         }
-        window.setTimeout(() => setLocError(null), 4000);
+        // On macOS Chrome, getCurrentPosition can return POSITION_UNAVAILABLE on a cold fix;
+        // watchPosition gives CoreLocation a short window to deliver the first Wi-Fi fix.
+        fallbackWatch();
       },
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
     );
   };
 
