@@ -192,7 +192,12 @@ export const AddressInput: React.FC<AddressInputProps> = ({
                         : 'text-slate-200 hover:bg-white/[0.04]'
                     }`}
                   >
-                    <span className="material-symbols-rounded text-[14px] text-blue-400/80 mt-0.5 shrink-0">
+                    <span
+                      className={`material-symbols-rounded mt-1 shrink-0 transition-colors ${
+                        idx === highlight ? 'text-slate-300' : 'text-slate-600'
+                      }`}
+                      style={{ fontSize: '13px', fontVariationSettings: "'FILL' 0, 'wght' 300" }}
+                    >
                       location_on
                     </span>
                     <div className="min-w-0">
