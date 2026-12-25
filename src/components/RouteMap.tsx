@@ -217,15 +217,41 @@ export const RouteMap: React.FC<RouteMapProps> = ({
 
   const liveIcon = useMemo(() => createLiveGpsIcon(), []);
 
-  const handleLiveLocation = () => {
-    if (!navigator.geolocation) {
-      setLocError('Geolocation not supported in this browser');
+  const resolveIpLocation = async (): Promise<boolean> => {
+    try {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 5000);
+      const res = await fetch('https://ipwho.is/', { signal: controller.signal });
+      window.clearTimeout(timer);
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (!data?.success) return false;
+      const lat = Number(data.latitude);
+      const lng = Number(data.longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
+      setLiveCoords([lat, lng]);
+      onUseLiveLocation(lat, lng);
+      setLocError('Approximate location — drag pin to fine-tune');
       window.setTimeout(() => setLocError(null), 4000);
-      return;
+      return true;
+    } catch {
+      return false;
     }
+  };
 
+  const handleLiveLocation = async () => {
     setLocError(null);
     setLocating(true);
+
+    if (!navigator.geolocation) {
+      const ok = await resolveIpLocation();
+      setLocating(false);
+      if (!ok) {
+        setLocError('Location unavailable — drop your pin on the map');
+        window.setTimeout(() => setLocError(null), 4000);
+      }
+      return;
+    }
 
     let finished = false;
     let watchId: number | null = null;
@@ -236,10 +262,15 @@ export const RouteMap: React.FC<RouteMapProps> = ({
       }
     };
 
-    const fail = (msg: string) => {
+    const fail = async (msg: string, allowIpFallback: boolean) => {
       if (finished) return;
       finished = true;
       cleanup();
+      if (allowIpFallback) {
+        const ok = await resolveIpLocation();
+        setLocating(false);
+        if (ok) return;
+      }
       setLocating(false);
       setLocError(msg);
       window.setTimeout(() => setLocError(null), 4500);
@@ -255,10 +286,11 @@ export const RouteMap: React.FC<RouteMapProps> = ({
       onUseLiveLocation(latitude, longitude);
     };
 
-    const startWatchFallback = () => {
+    // Tier 2: browser Wi-Fi/network watchPosition
+    const startWifiWatch = () => {
       const hardTimer = window.setTimeout(() => {
-        fail('Location unavailable — drop your pin on the map');
-      }, 10000);
+        void fail('Location unavailable — drop your pin on the map', true);
+      }, 5000);
 
       watchId = navigator.geolocation.watchPosition(
         (pos) => {
@@ -268,23 +300,24 @@ export const RouteMap: React.FC<RouteMapProps> = ({
         (watchErr) => {
           if (watchErr.code === watchErr.PERMISSION_DENIED) {
             window.clearTimeout(hardTimer);
-            fail('Location permission denied — allow in site settings');
+            void fail('Location permission denied — allow in site settings', false);
           }
         },
-        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+        { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
       );
     };
 
+    // Tier 1: exact browser GPS
     navigator.geolocation.getCurrentPosition(
       succeed,
       (err) => {
         if (err.code === err.PERMISSION_DENIED) {
-          fail('Location permission denied — allow in site settings');
+          void fail('Location permission denied — allow in site settings', false);
           return;
         }
-        startWatchFallback();
+        startWifiWatch();
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 5000, maximumAge: 60000 }
     );
   };
 
@@ -633,8 +666,8 @@ export const RouteMap: React.FC<RouteMapProps> = ({
         )}
 
         {locError && (
-          <div className="pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-[#080c18]/92 border border-rose-400/35 backdrop-blur-md text-rose-200 px-3 py-1.5 text-[11px] font-medium shadow-lg">
-            <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+          <div className="pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-[#080c18]/92 border border-white/12 backdrop-blur-md text-slate-200 px-3 py-1.5 text-[11px] font-medium shadow-lg">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
             <span>{locError}</span>
           </div>
         )}
