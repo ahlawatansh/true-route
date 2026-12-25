@@ -298,13 +298,13 @@ export const RouteMap: React.FC<RouteMapProps> = ({
 
   return (
     <div
-      className={`relative overflow-hidden transition-colors ${
+      className={`relative rounded-2xl overflow-hidden transition-colors ${
         isDark
-          ? 'tr-map-dark tr-map-osm-dark bg-[#03050a] tr-map-outer-blur'
+          ? 'tr-map-dark tr-map-osm-dark bg-[#03050a]'
           : 'tr-map-light bg-slate-100'
       } ${className}`}
     >
-      <div className="w-full h-full">
+      <div className={`w-full h-full ${isDark ? 'tr-map-blend-dark' : ''}`}>
         <MapContainer
           center={INDIA_CENTER}
           zoom={5}
@@ -480,6 +480,14 @@ export const RouteMap: React.FC<RouteMapProps> = ({
         </MapContainer>
       </div>
 
+      {/* Soft minimalist dissolve vignette into #03050a */}
+      {isDark && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[350] tr-map-vignette"
+        />
+      )}
+
       {/* Top-left circular Dark / Light OSM toggle */}
       <div className="absolute top-3.5 left-3.5 z-[400] flex items-center gap-2.5">
         <button
@@ -499,7 +507,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({
         </button>
 
         {pinTarget && (
-          <div className="pointer-events-none rounded-full bg-sky-400 text-[#020308] px-3 py-1.5 text-xs font-semibold shadow-lg">
+          <div className="pointer-events-none rounded-full bg-gradient-to-r from-sky-300 via-blue-400 to-cyan-300 text-[#020308] px-3 py-1.5 text-xs font-semibold shadow-lg">
             Click map to drop {pinTarget === 'from' ? 'A' : 'B'} pin
           </div>
         )}
