@@ -290,7 +290,7 @@ export default function App() {
 
               <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
                 Enter exact addresses or drop pins on the map to compare modes
-                <br className="hidden sm:block" /> with real cab legs, highway distance, and live petrol rates.
+                <br className="hidden sm:block" /> with real taxi fares, highway distance, and live petrol rates.
               </p>
             </div>
 
