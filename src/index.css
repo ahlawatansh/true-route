@@ -1,0 +1,315 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #03050a;
+  --bg-surface: #090d16;
+  --accent-blue: #3b82f6;
+  --accent-blue-light: #60a5fa;
+  --mode-car: #2563eb;
+  --mode-train: #0284c7;
+  --mode-flight: #0f172a;
+  --mode-bus: #6366f1;
+  --mode-walk: #059669;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: #f1f5f9;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Outfit', 'Inter', sans-serif;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Google Material Symbols Rounded */
+.material-symbols-rounded {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: 'FILL' 1, 'wght' 450, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+}
+
+/* Modern gradient icon utilities matching True Route theme */
+.tr-icon-grad {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.icon-grad-car {
+  background-image: linear-gradient(135deg, #7dd3fc 0%, #3b82f6 100%);
+}
+.icon-grad-train {
+  background-image: linear-gradient(135deg, #67e8f9 0%, #0284c7 100%);
+}
+.icon-grad-flight {
+  background-image: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+}
+.icon-grad-bus {
+  background-image: linear-gradient(135deg, #c4b5fd 0%, #6366f1 100%);
+}
+.icon-grad-walk {
+  background-image: linear-gradient(135deg, #6ee7b7 0%, #10b981 100%);
+}
+.icon-grad-from {
+  background-image: linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%);
+}
+.icon-grad-to {
+  background-image: linear-gradient(135deg, #60a5fa 0%, #22d3ee 100%);
+}
+.icon-grad-swap {
+  background-image: linear-gradient(135deg, #93c5fd 0%, #818cf8 100%);
+}
+.icon-grad-share {
+  background-image: linear-gradient(135deg, #a5b4fc 0%, #38bdf8 100%);
+}
+.icon-grad-sun {
+  background-image: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+}
+.icon-grad-moon {
+  background-image: linear-gradient(135deg, #818cf8 0%, #4f46e5 100%);
+}
+.icon-grad-live {
+  background-image: linear-gradient(135deg, #6ee7b7 0%, #22d3ee 100%);
+}
+.icon-grad-muted {
+  background-image: linear-gradient(135deg, #cbd5e1 0%, #64748b 100%);
+}
+
+/* Subtle modern dot-grid + fine grain canvas texture */
+.bg-texture {
+  background-image:
+    radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    radial-gradient(circle at 50% -10%, rgba(59, 130, 246, 0.16), transparent 55%);
+  background-size: 24px 24px, 100% 100%;
+  background-position: 0 0, 0 0;
+}
+
+/* Subtle dark scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.35);
+}
+
+/* Logo route-line animations */
+@keyframes routeDashFlow {
+  0% {
+    stroke-dashoffset: 32;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes routeGlowPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px rgba(96, 165, 250, 0.55));
+    opacity: 0.9;
+  }
+  50% {
+    filter: drop-shadow(0 0 11px rgba(96, 165, 250, 0.95));
+    opacity: 1;
+  }
+}
+
+@keyframes pinPulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.18;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes subtleSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tr-route-dash {
+  stroke-dasharray: 6 6;
+  animation: routeDashFlow 1.6s linear infinite;
+}
+
+.tr-route-glow {
+  animation: routeGlowPulse 2.8s ease-in-out infinite;
+}
+
+.tr-marker-pulse {
+  animation: pinPulse 2.2s ease-in-out infinite;
+}
+
+.tr-spin {
+  animation: subtleSpin 0.9s linear infinite;
+}
+
+/* Map Theme Modes (Default: Dark) */
+.tr-map-dark .leaflet-container {
+  background: #040711 !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+.tr-map-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(196deg) brightness(0.76) contrast(1.16) saturate(0.45);
+}
+
+.tr-map-dark .leaflet-control-zoom {
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+.tr-map-dark .leaflet-control-zoom a {
+  background: rgba(8, 12, 24, 0.9) !important;
+  color: #e2e8f0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  backdrop-filter: blur(8px);
+}
+
+.tr-map-dark .leaflet-control-zoom a:hover {
+  background: rgba(56, 189, 248, 0.2) !important;
+  color: #ffffff !important;
+}
+
+.tr-map-dark .leaflet-control-attribution {
+  background: rgba(4, 7, 17, 0.78) !important;
+  color: rgba(148, 163, 184, 0.75) !important;
+  font-size: 9px !important;
+  padding: 2px 6px !important;
+  border-top-left-radius: 6px;
+}
+
+.tr-map-dark .leaflet-control-attribution a {
+  color: #60a5fa !important;
+}
+
+.tr-map-light .leaflet-container {
+  background: #f1f5f9 !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+.tr-map-light .leaflet-tile-pane {
+  filter: none;
+}
+
+.tr-map-light .leaflet-control-zoom {
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12) !important;
+}
+
+.tr-map-light .leaflet-control-zoom a {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  backdrop-filter: blur(8px);
+}
+
+.tr-map-light .leaflet-control-zoom a:hover {
+  background: #eff6ff !important;
+  color: #2563eb !important;
+}
+
+.tr-map-light .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.82) !important;
+  color: #475569 !important;
+  font-size: 9px !important;
+  padding: 2px 6px !important;
+  border-top-left-radius: 6px;
+}
+
+.tr-map-light .leaflet-control-attribution a {
+  color: #2563eb !important;
+}
+
+@keyframes pinGrow {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.tr-pin-grow {
+  animation: pinGrow 1.8s ease-out infinite;
+}
+
+.tr-tooltip {
+  background: rgba(15, 23, 42, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 10px !important;
+  color: #f8fafc !important;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25) !important;
+  padding: 6px 10px !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+
+.tr-tooltip::before {
+  border-top-color: rgba(15, 23, 42, 0.94) !important;
+}
+
+.tr-hub-marker {
+  background: transparent !important;
+  border: none !important;
+}
