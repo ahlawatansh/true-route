@@ -504,6 +504,9 @@ export const RouteMap: React.FC<RouteMapProps> = ({
             url={activeStyle.baseUrl}
             attribution={activeStyle.attribution ?? ''}
             maxZoom={activeStyle.maxZoom}
+            updateWhenIdle={false}
+            updateWhenZooming={false}
+            keepBuffer={4}
           />
         )}
         {activeStyle.labelsUrl && (
@@ -511,6 +514,9 @@ export const RouteMap: React.FC<RouteMapProps> = ({
             key={`labels-${activeStyle.id}`}
             url={activeStyle.labelsUrl}
             maxZoom={activeStyle.maxZoom}
+            updateWhenIdle={false}
+            updateWhenZooming={false}
+            keepBuffer={4}
           />
         )}
 
@@ -689,14 +695,11 @@ export const RouteMap: React.FC<RouteMapProps> = ({
       </div>
       )}
 
-      {/* Subtle inner edge fade overlay blending dark canvas into #03050a */}
+      {/* Soft minimalist inner vignette dissolving map edges into #03050a */}
       {showDarkEdgeBlend && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[350]"
-          style={{
-            boxShadow: 'inset 0 0 48px 22px #03050a',
-          }}
+          className="pointer-events-none absolute inset-0 z-[350] tr-map-vignette"
         />
       )}
 
