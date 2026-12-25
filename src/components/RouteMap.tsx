@@ -22,6 +22,7 @@ interface RouteMapProps {
   pinTarget: PinTarget;
   onMapPick: (lat: number, lng: number) => void;
   onDragPin: (which: 'from' | 'to', lat: number, lng: number) => void;
+  onUseLiveLocation: (lat: number, lng: number) => void;
   onSelectMode: (mode: TravelMode) => void;
   className?: string;
 }
@@ -60,6 +61,18 @@ function createPinIcon(
     html: `<div style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:grab;">
       <span class="tr-pin-grow" style="position:absolute;width:24px;height:24px;border-radius:9999px;background:${ringColor};"></span>
       <span style="position:relative;width:20px;height:20px;border-radius:9999px;background:${coreColor};border:2.5px solid ${borderColor};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:${textColor};font-family:Outfit,Inter,sans-serif;">${label}</span>
+    </div>`,
+  });
+}
+
+function createLiveGpsIcon(): L.DivIcon {
+  return L.divIcon({
+    className: 'tr-hub-marker',
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+    html: `<div style="position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;">
+      <span class="tr-pin-grow" style="position:absolute;width:20px;height:20px;border-radius:9999px;background:rgba(56,189,248,0.45);"></span>
+      <span style="position:relative;width:11px;height:11px;border-radius:9999px;background:#38bdf8;border:2px solid #ffffff;"></span>
     </div>`,
   });
 }
@@ -190,13 +203,90 @@ export const RouteMap: React.FC<RouteMapProps> = ({
   pinTarget,
   onMapPick,
   onDragPin,
+  onUseLiveLocation,
   onSelectMode,
   className = '',
 }) => {
   // Default: Dark OSM; toggleable to Light OSM
   const [mapTheme, setMapTheme] = useState<'dark' | 'light'>('dark');
+  const [locating, setLocating] = useState(false);
+  const [liveCoords, setLiveCoords] = useState<[number, number] | null>(null);
+  const [locError, setLocError] = useState<string | null>(null);
   const isDark = mapTheme === 'dark';
   const palette = isDark ? DARK_ROUTE_COLORS : LIGHT_ROUTE_COLORS;
+
+  const liveIcon = useMemo(() => createLiveGpsIcon(), []);
+
+  const handleLiveLocation = () => {
+    if (!navigator.geolocation) {
+      setLocError('Geolocation not supported in this browser');
+      window.setTimeout(() => setLocError(null), 4000);
+      return;
+    }
+
+    setLocError(null);
+    setLocating(true);
+
+    let finished = false;
+    let watchId: number | null = null;
+    const cleanup = () => {
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+    };
+
+    const fail = (msg: string) => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      setLocating(false);
+      setLocError(msg);
+      window.setTimeout(() => setLocError(null), 4500);
+    };
+
+    const succeed = (pos: GeolocationPosition) => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      const { latitude, longitude } = pos.coords;
+      setLiveCoords([latitude, longitude]);
+      setLocating(false);
+      onUseLiveLocation(latitude, longitude);
+    };
+
+    const startWatchFallback = () => {
+      const hardTimer = window.setTimeout(() => {
+        fail('Location unavailable — drop your pin on the map');
+      }, 10000);
+
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          window.clearTimeout(hardTimer);
+          succeed(pos);
+        },
+        (watchErr) => {
+          if (watchErr.code === watchErr.PERMISSION_DENIED) {
+            window.clearTimeout(hardTimer);
+            fail('Location permission denied — allow in site settings');
+          }
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+      );
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      succeed,
+      (err) => {
+        if (err.code === err.PERMISSION_DENIED) {
+          fail('Location permission denied — allow in site settings');
+          return;
+        }
+        startWatchFallback();
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+  };
 
   const fromIcon = useMemo(
     () =>
@@ -440,6 +530,14 @@ export const RouteMap: React.FC<RouteMapProps> = ({
             </>
           )}
 
+          {liveCoords && (
+            <Marker position={liveCoords} icon={liveIcon}>
+              <Tooltip direction="top" offset={[0, -8]} className="tr-tooltip">
+                Your live location
+              </Tooltip>
+            </Marker>
+          )}
+
           {from && (
             <Marker
               position={[from.lat, from.lng]}
@@ -488,8 +586,8 @@ export const RouteMap: React.FC<RouteMapProps> = ({
         />
       )}
 
-      {/* Top-left minimalist Dark / Light OSM pill toggle */}
-      <div className="absolute top-3.5 left-3.5 z-[400] flex items-center gap-2.5">
+      {/* Top-left minimalist Dark / Light + Locate me pills */}
+      <div className="absolute top-3.5 left-3.5 z-[400] flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => setMapTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
@@ -507,10 +605,37 @@ export const RouteMap: React.FC<RouteMapProps> = ({
           <span>{isDark ? 'Light map' : 'Dark map'}</span>
         </button>
 
+        <button
+          type="button"
+          onClick={handleLiveLocation}
+          aria-label="Use my live location"
+          title="Use my live location"
+          className={`inline-flex items-center justify-center gap-1.5 rounded-full border backdrop-blur-md px-3 py-1.5 text-[11px] font-medium shadow-lg transition-colors ${
+            isDark
+              ? 'bg-[#080c18]/90 border-white/12 text-slate-200 hover:bg-[#0c1222]'
+              : 'bg-white/92 border-slate-900/12 text-slate-800 hover:bg-white'
+          }`}
+        >
+          <span
+            className={`material-symbols-rounded text-blue-400 ${locating ? 'tr-spin' : ''}`}
+            style={{ fontSize: '11px' }}
+          >
+            {locating ? 'progress_activity' : 'my_location'}
+          </span>
+          <span>{locating ? 'Locating…' : 'Locate me'}</span>
+        </button>
+
         {pinTarget && (
           <div className="pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-[#080c18]/90 border border-white/12 backdrop-blur-md text-slate-200 px-3 py-1.5 text-[11px] font-medium shadow-lg">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
             <span>Click map to drop {pinTarget === 'from' ? 'A' : 'B'} pin</span>
+          </div>
+        )}
+
+        {locError && (
+          <div className="pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-[#080c18]/92 border border-rose-400/35 backdrop-blur-md text-rose-200 px-3 py-1.5 text-[11px] font-medium shadow-lg">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+            <span>{locError}</span>
           </div>
         )}
       </div>

@@ -328,6 +328,7 @@ export default function App() {
                 pinTarget={pinTarget}
                 onMapPick={handleMapPick}
                 onDragPin={handleDragPin}
+                onUseLiveLocation={(lat, lng) => handleDragPin('from', lat, lng)}
                 onSelectMode={(m) =>
                   setSelectedMode((prev) => (prev === m ? null : m))
                 }
@@ -414,6 +415,7 @@ export default function App() {
                   pinTarget={pinTarget}
                   onMapPick={handleMapPick}
                   onDragPin={handleDragPin}
+                  onUseLiveLocation={(lat, lng) => handleDragPin('from', lat, lng)}
                   onSelectMode={(m) =>
                     setSelectedMode((prev) => (prev === m ? null : m))
                   }
