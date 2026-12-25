@@ -284,7 +284,7 @@ export default function App() {
               <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.03em] text-white leading-[1.06]">
                 Compare every route
                 <span className="block bg-gradient-to-r from-sky-300 via-blue-400 to-cyan-300 bg-clip-text text-transparent">
-                  door to door.
+                  door to door
                 </span>
               </h1>
 
