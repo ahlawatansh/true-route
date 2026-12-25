@@ -488,26 +488,27 @@ export const RouteMap: React.FC<RouteMapProps> = ({
         />
       )}
 
-      {/* Top-left minimalist Dark / Light OSM toggle + Drop-pin hint */}
-      <div className="absolute top-3.5 left-3.5 z-[400] flex items-center gap-2">
+      {/* Top-left minimalist Dark / Light OSM pill toggle */}
+      <div className="absolute top-3.5 left-3.5 z-[400] flex items-center gap-2.5">
         <button
           type="button"
           onClick={() => setMapTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
           aria-label={isDark ? 'Switch to light map' : 'Switch to dark map'}
           title={isDark ? 'Switch to light map' : 'Switch to dark map'}
-          className={`inline-flex items-center justify-center w-7 h-7 rounded-full border backdrop-blur-md shadow-lg transition-all ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded-full border backdrop-blur-md px-3 py-1.5 text-[11px] font-medium shadow-lg transition-colors ${
             isDark
-              ? 'bg-[#080c18]/90 border-white/12 text-slate-200 hover:border-white/25 hover:text-white'
-              : 'bg-white/90 border-slate-900/12 text-slate-800 hover:border-slate-900/25 hover:text-black'
+              ? 'bg-[#080c18]/90 border-white/12 text-slate-200 hover:bg-[#0c1222]'
+              : 'bg-white/92 border-slate-900/12 text-slate-800 hover:bg-white'
           }`}
         >
-          <span className="material-symbols-rounded text-[12px]">
+          <span className="material-symbols-rounded" style={{ fontSize: '11px' }}>
             {isDark ? 'light_mode' : 'dark_mode'}
           </span>
+          <span>{isDark ? 'Light map' : 'Dark map'}</span>
         </button>
 
         {pinTarget && (
-          <div className="pointer-events-none inline-flex items-center gap-1.5 h-7 rounded-full bg-[#080c18]/90 border border-white/12 backdrop-blur-md text-slate-200 px-3 text-[11px] font-medium shadow-lg">
+          <div className="pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-[#080c18]/90 border border-white/12 backdrop-blur-md text-slate-200 px-3 py-1.5 text-[11px] font-medium shadow-lg">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
             <span>Click map to drop {pinTarget === 'from' ? 'A' : 'B'} pin</span>
           </div>
