@@ -193,12 +193,18 @@
 
 /* Map Theme Modes (Default: Dark) */
 .tr-map-dark .leaflet-container {
-  background: #040711 !important;
+  background: #03050a !important;
   font-family: 'Inter', sans-serif !important;
 }
 
 .tr-map-dark .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(196deg) brightness(0.76) contrast(1.16) saturate(0.45);
+  filter: invert(1) hue-rotate(196deg) brightness(0.68) contrast(1.18) saturate(0.38);
+}
+
+/* Soft seamless blend into the #03050a site background */
+.tr-map-blend-dark {
+  -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 70%, transparent 100%);
 }
 
 .tr-map-dark .leaflet-control-zoom {

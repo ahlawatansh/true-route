@@ -346,13 +346,16 @@ export const RouteMap: React.FC<RouteMapProps> = ({
 
   return (
     <div
-      className={`relative rounded-2xl overflow-hidden border transition-colors ${
+      className={`relative rounded-2xl overflow-hidden transition-colors ${
         isDark
-          ? 'tr-map-dark bg-[#040711] border-white/12 shadow-[0_20px_56px_rgba(0,0,0,0.6)]'
-          : 'tr-map-light bg-slate-100 border-white/18 shadow-[0_20px_56px_rgba(0,0,0,0.45)]'
+          ? 'tr-map-dark bg-[#03050a]'
+          : 'tr-map-light bg-slate-100'
       } ${className}`}
     >
-      <MapContainer
+      <div
+        className={`w-full h-full ${isDark ? 'tr-map-blend-dark' : ''}`}
+      >
+        <MapContainer
         center={INDIA_CENTER}
         zoom={5}
         scrollWheelZoom={true}
@@ -537,7 +540,19 @@ export const RouteMap: React.FC<RouteMapProps> = ({
             </Tooltip>
           </Marker>
         )}
-      </MapContainer>
+        </MapContainer>
+      </div>
+
+      {/* Subtle inner edge fade overlay blending map into #03050a canvas */}
+      {isDark && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[350]"
+          style={{
+            boxShadow: 'inset 0 0 48px 22px #03050a',
+          }}
+        />
+      )}
 
       {/* Top-left circular Dark/Light toggle + Live Location button */}
       <div className="absolute top-3.5 left-3.5 z-[400] flex items-center gap-2.5">
