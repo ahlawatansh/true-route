@@ -328,7 +328,6 @@ export default function App() {
                 pinTarget={pinTarget}
                 onMapPick={handleMapPick}
                 onDragPin={handleDragPin}
-                onUseLiveLocation={(lat, lng) => handleDragPin('from', lat, lng)}
                 onSelectMode={(m) =>
                   setSelectedMode((prev) => (prev === m ? null : m))
                 }
@@ -415,7 +414,6 @@ export default function App() {
                   pinTarget={pinTarget}
                   onMapPick={handleMapPick}
                   onDragPin={handleDragPin}
-                  onUseLiveLocation={(lat, lng) => handleDragPin('from', lat, lng)}
                   onSelectMode={(m) =>
                     setSelectedMode((prev) => (prev === m ? null : m))
                   }
@@ -428,7 +426,7 @@ export default function App() {
       </main>
 
       <footer className="relative z-10 border-t border-white/6 py-3.5 px-4 text-center text-[11px] text-slate-500">
-        Live fuel via FuelRate • Addresses via Photon • Routes via OSRM &amp; Esri
+        Live fuel via FuelRate • Addresses via Photon • Routes via OSRM &amp; OpenStreetMap
       </footer>
     </div>
   );
