@@ -3,6 +3,22 @@ import type { City, PlacePoint } from '../types';
 
 const CITIES: City[] = citiesData as City[];
 
+interface ArcGisCandidate {
+  address: string;
+  location: { x: number; y: number };
+  score: number;
+  attributes?: {
+    Place_addr?: string;
+    City?: string;
+    Region?: string;
+    Postal?: string;
+  };
+}
+
+interface ArcGisResponse {
+  candidates?: ArcGisCandidate[];
+}
+
 interface NominatimAddress {
   road?: string;
   neighbourhood?: string;
@@ -27,30 +43,30 @@ interface NominatimResult {
   address?: NominatimAddress;
 }
 
-interface PhotonFeature {
-  properties: {
-    name?: string;
-    street?: string;
-    housenumber?: string;
-    district?: string;
-    suburb?: string;
-    city?: string;
-    county?: string;
-    state?: string;
-    postcode?: string;
-    country?: string;
-  };
-  geometry: {
-    coordinates: [number, number];
-  };
-}
-
-interface PhotonResponse {
-  features?: PhotonFeature[];
-}
-
-const INDIA_BBOX = '68.0,6.5,97.5,37.2';
 const searchCache = new Map<string, PlacePoint[]>();
+
+function formatArcGis(c: ArcGisCandidate): PlacePoint {
+  const lat = c.location.y;
+  const lng = c.location.x;
+  const full = c.address || c.attributes?.Place_addr || '';
+  const parts = full
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const label =
+    parts.length >= 2 ? `${parts[0]}, ${parts[1]}` : parts[0] || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+  const sublabel = parts.length > 2 ? parts.slice(2).join(', ') : c.attributes?.Region || undefined;
+
+  return {
+    label,
+    sublabel,
+    city: c.attributes?.City || parts[parts.length - 2] || parts[0],
+    state: c.attributes?.Region,
+    lat,
+    lng,
+  };
+}
 
 function formatNominatim(r: NominatimResult): PlacePoint {
   const lat = Number(r.lat);
@@ -70,14 +86,15 @@ function formatNominatim(r: NominatimResult): PlacePoint {
     `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
 
   const city = a.city || a.town || a.village || a.state_district || a.county || primary;
-
   const labelParts = [
     primary,
     city && city.toLowerCase() !== primary.toLowerCase() ? city : undefined,
   ].filter(Boolean) as string[];
 
   const subParts = [
-    a.suburb && a.suburb.toLowerCase() !== primary.toLowerCase() && a.suburb.toLowerCase() !== city.toLowerCase()
+    a.suburb &&
+    a.suburb.toLowerCase() !== primary.toLowerCase() &&
+    a.suburb.toLowerCase() !== city.toLowerCase()
       ? a.suburb
       : undefined,
     a.state,
@@ -94,42 +111,6 @@ function formatNominatim(r: NominatimResult): PlacePoint {
   };
 }
 
-function formatPhotonFeature(f: PhotonFeature): PlacePoint {
-  const p = f.properties;
-  const [lng, lat] = f.geometry.coordinates;
-
-  const primary =
-    (p.housenumber && p.street ? `${p.housenumber} ${p.street}` : p.name || p.street) ||
-    p.district ||
-    p.suburb ||
-    p.city;
-  const city = p.city || p.county || p.district || p.name;
-
-  const label = Array.from(
-    new Set(
-      [
-        primary,
-        city && primary?.toLowerCase() !== city.toLowerCase() ? city : undefined,
-      ].filter(Boolean)
-    )
-  ).join(', ');
-
-  const subParts = [
-    p.district && p.district !== primary && p.district !== city ? p.district : undefined,
-    p.state,
-    p.postcode,
-  ].filter(Boolean);
-
-  return {
-    label: label || `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
-    sublabel: subParts.join(', ') || p.country || undefined,
-    city,
-    state: p.state,
-    lat,
-    lng,
-  };
-}
-
 function matchLocalCities(query: string): PlacePoint[] {
   const q = query.trim().toLowerCase();
   if (q.length < 2) return [];
@@ -138,34 +119,39 @@ function matchLocalCities(query: string): PlacePoint[] {
       c.name.toLowerCase().includes(q) ||
       c.state.toLowerCase().includes(q) ||
       c.airportCode.toLowerCase() === q
-  )
-    .slice(0, 3)
-    .map((c) => ({
-      label: c.name,
-      sublabel: `${c.state} · ${c.airportCode}`,
-      city: c.name,
-      state: c.state,
-      lat: c.lat,
-      lng: c.lng,
-    }));
+  ).map((c) => ({
+    label: c.name,
+    sublabel: `${c.state} · ${c.airportCode}`,
+    city: c.name,
+    state: c.state,
+    lat: c.lat,
+    lng: c.lng,
+  }));
 }
 
-function dedupe(points: PlacePoint[]): PlacePoint[] {
+function dedupe(points: PlacePoint[], maxItems = 10): PlacePoint[] {
   const unique: PlacePoint[] = [];
   for (const pt of points) {
-    const exists = unique.some(
-      (u) =>
+    const duplicate = unique.some((u) => {
+      const sameLabel =
         u.label.toLowerCase() === pt.label.toLowerCase() &&
-        (u.sublabel ?? '') === (pt.sublabel ?? '')
-    );
-    if (!exists) unique.push(pt);
+        (u.sublabel ?? '').toLowerCase() === (pt.sublabel ?? '').toLowerCase();
+      const veryClose =
+        Math.abs(u.lat - pt.lat) < 0.002 &&
+        Math.abs(u.lng - pt.lng) < 0.002 &&
+        u.label.toLowerCase() === pt.label.toLowerCase();
+      return sameLabel || veryClose;
+    });
+    if (!duplicate) unique.push(pt);
+    if (unique.length >= maxItems) break;
   }
-  return unique.slice(0, 6);
+  return unique;
 }
 
 /**
- * Address autocomplete powered primarily by Nominatim (OpenStreetMap),
- * with Photon fallback and local major-city matching so searches always work.
+ * Multi-provider global & Indian address autocomplete:
+ * Queries ArcGIS World Geocoder + Nominatim (OpenStreetMap) in parallel
+ * so streets, sectors, colonies, landmarks, and cities all return rich results.
  */
 export async function searchAddresses(
   query: string,
@@ -179,61 +165,56 @@ export async function searchAddresses(
     return searchCache.get(cacheKey)!;
   }
 
-  // 1. Primary: Nominatim (OpenStreetMap)
-  try {
-    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+  const arcGisPromise = fetch(
+    `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?SingleLine=${encodeURIComponent(
       trimmed
-    )}&format=jsonv2&addressdetails=1&countrycodes=in&limit=6&accept-language=en`;
-    const res = await fetch(url, { signal });
-    if (res.ok) {
+    )}&maxLocations=10&f=json&outFields=Place_addr,City,Region,Postal&sourceCountry=IND`,
+    { signal }
+  )
+    .then(async (res) => {
+      if (!res.ok) return [] as PlacePoint[];
+      const data = (await res.json()) as ArcGisResponse;
+      return (data.candidates ?? [])
+        .filter((c) => c.score >= 60)
+        .map(formatArcGis);
+    })
+    .catch(() => [] as PlacePoint[]);
+
+  const nominatimPromise = fetch(
+    `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+      trimmed
+    )}&format=jsonv2&addressdetails=1&limit=8&dedupe=0&accept-language=en`,
+    { signal }
+  )
+    .then(async (res) => {
+      if (!res.ok) return [] as PlacePoint[];
       const data = (await res.json()) as NominatimResult[];
-      const hits = dedupe(data.map(formatNominatim));
-      if (hits.length > 0) {
-        searchCache.set(cacheKey, hits);
-        return hits;
-      }
-    }
-  } catch (err) {
-    if (signal?.aborted) throw err;
-  }
+      return data.map(formatNominatim);
+    })
+    .catch(() => [] as PlacePoint[]);
 
-  // 2. Fallback: Photon
-  try {
-    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(
-      trimmed
-    )}&limit=6&lang=en&bbox=${INDIA_BBOX}`;
-    const res = await fetch(url, { signal });
-    if (res.ok) {
-      const data = (await res.json()) as PhotonResponse;
-      const hits = dedupe((data.features ?? []).map(formatPhotonFeature));
-      if (hits.length > 0) {
-        searchCache.set(cacheKey, hits);
-        return hits;
-      }
-    }
-  } catch (err) {
-    if (signal?.aborted) throw err;
-  }
+  const [arcHits, nomHits] = await Promise.all([arcGisPromise, nominatimPromise]);
+  if (signal?.aborted) return [];
 
-  // 3. Final instant fallback: local major Indian cities
-  const local = matchLocalCities(trimmed);
-  if (local.length > 0) {
-    searchCache.set(cacheKey, local);
+  const merged = dedupe([...arcHits, ...nomHits, ...matchLocalCities(trimmed)], 10);
+  if (merged.length > 0) {
+    searchCache.set(cacheKey, merged);
   }
-  return local;
+  return merged;
 }
 
 /**
- * Reverse geocoding powered primarily by Nominatim (OpenStreetMap),
- * with Photon fallback.
+ * Reverse geocoding via Nominatim (OpenStreetMap) with ArcGIS fallback.
  */
 export async function reverseGeocode(lat: number, lng: number): Promise<PlacePoint> {
   // 1. Primary: Nominatim reverse
   try {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 4000);
-    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&addressdetails=1&accept-language=en`;
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&addressdetails=1&accept-language=en`,
+      { signal: controller.signal }
+    );
     window.clearTimeout(timer);
     if (res.ok) {
       const data = (await res.json()) as NominatimResult;
@@ -242,21 +223,34 @@ export async function reverseGeocode(lat: number, lng: number): Promise<PlacePoi
       }
     }
   } catch {
-    // Fall through to Photon
+    // Fall through
   }
 
-  // 2. Fallback: Photon reverse
+  // 2. Fallback: ArcGIS reverse
   try {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 3500);
-    const url = `https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&lang=en&limit=1`;
-    const res = await fetch(url, { signal: controller.signal });
+    const timer = window.setTimeout(() => controller.abort(), 4000);
+    const res = await fetch(
+      `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?location=${lng},${lat}&f=json`,
+      { signal: controller.signal }
+    );
     window.clearTimeout(timer);
     if (res.ok) {
-      const data = (await res.json()) as PhotonResponse;
-      const first = data.features?.[0];
-      if (first) {
-        return { ...formatPhotonFeature(first), lat, lng };
+      const data = await res.json();
+      const addr = data?.address?.Match_addr || data?.address?.LongLabel;
+      if (addr) {
+        const parts = String(addr)
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        return {
+          label: parts.slice(0, 2).join(', ') || addr,
+          sublabel: parts.slice(2).join(', ') || undefined,
+          city: data?.address?.City,
+          state: data?.address?.Region,
+          lat,
+          lng,
+        };
       }
     }
   } catch {

@@ -179,7 +179,7 @@ export const AddressInput: React.FC<AddressInputProps> = ({
               No address found — use the pin icon inside the bar.
             </div>
           ) : (
-            <ul className="max-h-64 overflow-y-auto py-1">
+            <ul className="max-h-80 overflow-y-auto py-1">
               {results.map((pt, idx) => (
                 <li key={`${pt.lat}-${pt.lng}-${idx}`}>
                   <button
