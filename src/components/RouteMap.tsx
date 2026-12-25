@@ -164,6 +164,27 @@ const MapViewportSync: React.FC<{
   to: PlacePoint | null;
 }> = ({ from, to }) => {
   const map = useMap();
+  const autoCenteredRef = React.useRef(false);
+
+  // Gently center the idle map on the user's real browser location if available
+  // (never drops a pin or fills From — stays on India if unavailable/denied)
+  useEffect(() => {
+    if (from || to || autoCenteredRef.current || !navigator.geolocation) return;
+    autoCenteredRef.current = true;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (!from && !to) {
+          map.setView([pos.coords.latitude, pos.coords.longitude], 11, {
+            animate: true,
+          });
+        }
+      },
+      () => {
+        // Stay calmly centered on India if unavailable or denied
+      },
+      { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }
+    );
+  }, [map, from, to]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
