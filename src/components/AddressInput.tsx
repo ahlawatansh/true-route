@@ -101,9 +101,9 @@ export const AddressInput: React.FC<AddressInputProps> = ({
       <div
         className={`flex items-center gap-1.5 h-11 pl-3.5 pr-1.5 rounded-xl bg-[#080c18]/75 backdrop-blur-md border transition-colors ${
           pinActive
-            ? 'border-blue-400/45 bg-[#080c18]/92'
+            ? 'border-blue-400/70 bg-blue-500/[0.07]'
             : open
-            ? 'border-white/20 bg-[#080c18]/92'
+            ? 'border-blue-500/65 bg-[#080c18]/92'
             : 'border-white/[0.08] hover:border-white/[0.15]'
         }`}
         onClick={() => {
