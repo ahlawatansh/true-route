@@ -295,7 +295,7 @@ export default function App() {
             </div>
 
             {/* Unified Search Row */}
-            <div className="max-w-3xl mx-auto space-y-3.5">
+            <div className="relative z-50 max-w-3xl mx-auto space-y-3.5">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 {searchControls}
               </div>
@@ -319,7 +319,7 @@ export default function App() {
             </div>
 
             {/* Interactive Map Showcase */}
-            <div className="max-w-5xl mx-auto">
+            <div className="relative z-0 max-w-5xl mx-auto">
               <RouteMap
                 from={fromPlace}
                 to={toPlace}
