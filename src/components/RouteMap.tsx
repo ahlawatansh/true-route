@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   MapContainer,
   Marker,
@@ -14,6 +14,8 @@ import 'leaflet/dist/leaflet.css';
 import type { City, PinTarget, PlacePoint, ResolvedLegMetrics, TravelMode } from '../types';
 import { generateCurvedArc } from '../lib/geo';
 
+const MapLibre3DView = lazy(() => import('./MapLibre3DView'));
+
 interface RouteMapProps {
   from: PlacePoint | null;
   to: PlacePoint | null;
@@ -27,14 +29,14 @@ interface RouteMapProps {
   className?: string;
 }
 
-type MapStyleId = 'dark' | 'light' | 'satellite' | 'street';
+type MapStyleId = 'esri-dark' | 'satellite' | 'vector-3d' | 'osm-dark';
 
 interface MapStyleConfig {
   id: MapStyleId;
   label: string;
-  baseUrl: string;
+  baseUrl?: string;
   labelsUrl?: string;
-  attribution: string;
+  attribution?: string;
   maxZoom: number;
   isDarkUi: boolean;
   swatch: string;
@@ -42,8 +44,8 @@ interface MapStyleConfig {
 
 const MAP_STYLES: MapStyleConfig[] = [
   {
-    id: 'dark',
-    label: 'Dark',
+    id: 'esri-dark',
+    label: 'Esri Dark',
     baseUrl:
       'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
     labelsUrl:
@@ -52,18 +54,6 @@ const MAP_STYLES: MapStyleConfig[] = [
     maxZoom: 16,
     isDarkUi: true,
     swatch: 'linear-gradient(135deg, #1e293b 0%, #090d16 100%)',
-  },
-  {
-    id: 'light',
-    label: 'Light',
-    baseUrl:
-      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    labelsUrl:
-      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri',
-    maxZoom: 16,
-    isDarkUi: false,
-    swatch: 'linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%)',
   },
   {
     id: 'satellite',
@@ -78,13 +68,20 @@ const MAP_STYLES: MapStyleConfig[] = [
     swatch: 'linear-gradient(135deg, #14532d 0%, #1e3a8a 100%)',
   },
   {
-    id: 'street',
-    label: 'Street',
+    id: 'vector-3d',
+    label: '3D Vector',
+    maxZoom: 19,
+    isDarkUi: false,
+    swatch: 'linear-gradient(135deg, #dbeafe 0%, #60a5fa 100%)',
+  },
+  {
+    id: 'osm-dark',
+    label: 'Dark OSM',
     baseUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '&copy; OpenStreetMap',
     maxZoom: 19,
-    isDarkUi: false,
-    swatch: 'linear-gradient(135deg, #fef3c7 0%, #93c5fd 100%)',
+    isDarkUi: true,
+    swatch: 'linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%)',
   },
 ];
 const INDIA_CENTER: [number, number] = [22.5, 79.0];
@@ -268,8 +265,8 @@ export const RouteMap: React.FC<RouteMapProps> = ({
   onSelectMode,
   className = '',
 }) => {
-  // Default: Esri Dark Gray Canvas; 4-style switcher (Dark, Light, Satellite, Street)
-  const [mapStyleId, setMapStyleId] = useState<MapStyleId>('dark');
+  // Default: Esri Dark Gray Canvas; 4 styles: Esri Dark, Satellite, 3D Vector (MapLibre), Dark OSM
+  const [mapStyleId, setMapStyleId] = useState<MapStyleId>('esri-dark');
   const [layersOpen, setLayersOpen] = useState(false);
   const layersRef = useRef<HTMLDivElement>(null);
   const [locating, setLocating] = useState(false);
@@ -461,16 +458,37 @@ export const RouteMap: React.FC<RouteMapProps> = ({
     ...(showWalk ? ([{ mode: 'walk' as const, label: 'Walk', dashed: true }] as const) : []),
   ];
 
+  const showDarkEdgeBlend = mapStyleId === 'esri-dark' || mapStyleId === 'osm-dark';
+
   return (
     <div
       className={`relative rounded-2xl overflow-hidden transition-colors ${
-        isDark
+        mapStyleId === 'osm-dark'
+          ? 'tr-map-dark tr-map-osm-dark bg-[#03050a]'
+          : isDark
           ? 'tr-map-dark bg-[#03050a]'
           : 'tr-map-light bg-slate-100'
       } ${className}`}
     >
+      {mapStyleId === 'vector-3d' ? (
+        <Suspense
+          fallback={
+            <div className="w-full h-full flex items-center justify-center bg-[#080c18] text-xs text-slate-400">
+              Loading 3D vector map…
+            </div>
+          }
+        >
+          <MapLibre3DView
+            from={from}
+            to={to}
+            legs={legs}
+            pinTarget={pinTarget}
+            onMapPick={onMapPick}
+          />
+        </Suspense>
+      ) : (
       <div
-        className={`w-full h-full ${mapStyleId === 'dark' ? 'tr-map-blend-dark' : ''}`}
+        className={`w-full h-full ${showDarkEdgeBlend ? 'tr-map-blend-dark' : ''}`}
       >
         <MapContainer
         center={INDIA_CENTER}
@@ -480,12 +498,14 @@ export const RouteMap: React.FC<RouteMapProps> = ({
         className="w-full h-full z-0"
       >
         <ZoomControl position="topright" />
-        <TileLayer
-          key={`base-${activeStyle.id}`}
-          url={activeStyle.baseUrl}
-          attribution={activeStyle.attribution}
-          maxZoom={activeStyle.maxZoom}
-        />
+        {activeStyle.baseUrl && (
+          <TileLayer
+            key={`base-${activeStyle.id}`}
+            url={activeStyle.baseUrl}
+            attribution={activeStyle.attribution ?? ''}
+            maxZoom={activeStyle.maxZoom}
+          />
+        )}
         {activeStyle.labelsUrl && (
           <TileLayer
             key={`labels-${activeStyle.id}`}
@@ -667,9 +687,10 @@ export const RouteMap: React.FC<RouteMapProps> = ({
         )}
         </MapContainer>
       </div>
+      )}
 
       {/* Subtle inner edge fade overlay blending dark canvas into #03050a */}
-      {mapStyleId === 'dark' && (
+      {showDarkEdgeBlend && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[350]"

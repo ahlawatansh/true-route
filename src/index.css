@@ -201,6 +201,10 @@
   filter: brightness(0.92) contrast(1.08);
 }
 
+.tr-map-osm-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(196deg) brightness(0.68) contrast(1.18) saturate(0.38);
+}
+
 /* Soft seamless blend into the #03050a site background */
 .tr-map-blend-dark {
   -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 70%, transparent 100%);
