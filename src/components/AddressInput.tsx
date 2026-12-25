@@ -65,7 +65,7 @@ export const AddressInput: React.FC<AddressInputProps> = ({
       } finally {
         setLoading(false);
       }
-    }, 240);
+    }, 350);
 
     return () => {
       window.clearTimeout(timer);
