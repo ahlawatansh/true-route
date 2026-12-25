@@ -298,13 +298,13 @@ export const RouteMap: React.FC<RouteMapProps> = ({
 
   return (
     <div
-      className={`relative rounded-2xl overflow-hidden transition-colors ${
+      className={`relative overflow-hidden transition-colors ${
         isDark
-          ? 'tr-map-dark tr-map-osm-dark bg-[#03050a]'
+          ? 'tr-map-dark tr-map-osm-dark bg-[#03050a] tr-map-outer-blur'
           : 'tr-map-light bg-slate-100'
       } ${className}`}
     >
-      <div className={`w-full h-full ${isDark ? 'tr-map-blend-dark' : ''}`}>
+      <div className="w-full h-full">
         <MapContainer
           center={INDIA_CENTER}
           zoom={5}
@@ -479,14 +479,6 @@ export const RouteMap: React.FC<RouteMapProps> = ({
           )}
         </MapContainer>
       </div>
-
-      {/* Soft minimalist dissolve vignette into #03050a */}
-      {isDark && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[350] tr-map-vignette"
-        />
-      )}
 
       {/* Top-left circular Dark / Light OSM toggle */}
       <div className="absolute top-3.5 left-3.5 z-[400] flex items-center gap-2.5">
