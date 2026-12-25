@@ -202,7 +202,7 @@
 }
 
 .tr-map-osm-dark .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(196deg) brightness(0.68) contrast(1.18) saturate(0.38);
+  filter: invert(1) hue-rotate(196deg) brightness(0.86) contrast(1.16) saturate(0.42);
 }
 
 /* Soft minimalist dissolve blend into the #03050a site background */
