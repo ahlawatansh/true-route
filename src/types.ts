@@ -8,6 +8,8 @@ export interface PlacePoint {
   state?: string;       // Detected state for fuel price fallback
   lat: number;
   lng: number;
+  magicKey?: string;    // Optional ArcGIS suggest magicKey for pinpoint coordinate lookup
+  fullText?: string;    // Original suggest text paired with magicKey
 }
 
 export interface City {

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { PlacePoint } from '../types';
-import { searchAddresses } from '../lib/geocoding';
+import { resolvePlacePoint, searchAddresses } from '../lib/geocoding';
 
 interface AddressInputProps {
   placeholder: string;
@@ -73,11 +73,23 @@ export const AddressInput: React.FC<AddressInputProps> = ({
     };
   }, [query, open, value]);
 
-  const selectPlace = (place: PlacePoint) => {
-    onChange(place);
+  const selectPlace = async (place: PlacePoint) => {
     setQuery(place.label);
     setOpen(false);
     inputRef.current?.blur();
+    if (place.magicKey) {
+      setLoading(true);
+      try {
+        const resolved = await resolvePlacePoint(place);
+        onChange(resolved);
+      } catch {
+        // Leave input unchanged if resolution fails
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+    onChange(place);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
