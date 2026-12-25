@@ -196,7 +196,7 @@ export const AddressInput: React.FC<AddressInputProps> = ({
                       className={`material-symbols-rounded mt-1 shrink-0 transition-colors ${
                         idx === highlight ? 'text-slate-300' : 'text-slate-600'
                       }`}
-                      style={{ fontSize: '13px', fontVariationSettings: "'FILL' 0, 'wght' 300" }}
+                      style={{ fontSize: '16px', fontVariationSettings: "'FILL' 0, 'wght' 300" }}
                     >
                       location_on
                     </span>
