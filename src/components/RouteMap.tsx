@@ -507,8 +507,9 @@ export const RouteMap: React.FC<RouteMapProps> = ({
         </button>
 
         {pinTarget && (
-          <div className="pointer-events-none rounded-full bg-gradient-to-r from-sky-300 via-blue-400 to-cyan-300 text-[#020308] px-3 py-1.5 text-xs font-semibold shadow-lg">
-            Click map to drop {pinTarget === 'from' ? 'A' : 'B'} pin
+          <div className="pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-[#080c18]/90 border border-white/12 backdrop-blur-md text-slate-200 px-3 py-1.5 text-[11px] font-medium shadow-lg">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
+            <span>Click map to drop {pinTarget === 'from' ? 'A' : 'B'} pin</span>
           </div>
         )}
       </div>
