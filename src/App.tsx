@@ -204,7 +204,7 @@ export default function App() {
         onClick={handleSwap}
         title="Swap origin and destination"
         aria-label="Swap origin and destination"
-        className="hidden sm:flex items-center justify-center w-11 h-11 rounded-xl bg-white/[0.045] border border-white/10 text-slate-400 hover:border-white/25 hover:text-white transition-all shrink-0"
+        className="hidden sm:flex items-center justify-center w-11 h-11 rounded-xl bg-[#080c18]/75 backdrop-blur-md border border-white/[0.08] text-slate-400 hover:border-white/[0.16] hover:text-white transition-all shrink-0"
       >
         <span className="material-symbols-rounded text-[14px]">swap_horiz</span>
       </button>
@@ -278,9 +278,9 @@ export default function App() {
       <main className="relative z-10 flex-1">
         {!hasBothPins ? (
           /* Modern Attractive Hero Section */
-          <section className="pt-10 sm:pt-16 pb-16 space-y-9 sm:space-y-11">
+          <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-16 space-y-9 sm:space-y-11">
             {/* Hero Headline Block */}
-            <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-5">
+            <div className="max-w-3xl mx-auto text-center space-y-5">
               <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.03em] text-white leading-[1.06]">
                 Compare every route
                 <span className="block bg-gradient-to-r from-sky-300 via-blue-400 to-cyan-300 bg-clip-text text-transparent">
@@ -295,7 +295,7 @@ export default function App() {
             </div>
 
             {/* Unified Search Row */}
-            <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-3.5">
+            <div className="max-w-3xl mx-auto space-y-3.5">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 {searchControls}
               </div>
@@ -310,7 +310,7 @@ export default function App() {
                       setToPlace(r.to);
                       setSelectedMode(null);
                     }}
-                    className="h-8 px-3.5 rounded-full bg-white/[0.03] border border-white/10 hover:border-blue-500/45 hover:bg-blue-500/10 text-xs font-medium text-slate-300 hover:text-white transition-all"
+                    className="h-8 px-3.5 rounded-full bg-[#080c18]/70 border border-white/[0.08] hover:border-white/[0.18] hover:bg-white/[0.05] text-[11px] font-medium text-slate-300 hover:text-white backdrop-blur-md transition-all"
                   >
                     {r.label}
                   </button>
@@ -318,8 +318,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* Full-Width Interactive Map Showcase */}
-            <div className="w-full">
+            {/* Interactive Map Showcase */}
+            <div className="max-w-5xl mx-auto">
               <RouteMap
                 from={fromPlace}
                 to={toPlace}
@@ -331,15 +331,15 @@ export default function App() {
                 onSelectMode={(m) =>
                   setSelectedMode((prev) => (prev === m ? null : m))
                 }
-                className="h-[360px] sm:h-[460px] w-full"
+                className="h-[340px] sm:h-[430px] w-full"
               />
             </div>
 
             {/* Minimal 3-Column Feature Row */}
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 pt-6 border-t border-white/8">
+            <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 pt-6 border-t border-white/[0.06]">
               {HERO_FEATURES.map((item) => (
                 <div key={item.title} className="flex items-start gap-3">
-                  <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/[0.04] border border-white/10 text-blue-400 shrink-0 mt-0.5">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#080c18]/75 border border-white/[0.08] text-blue-400/90 shrink-0 mt-0.5">
                     <span className="material-symbols-rounded text-[14px]">
                       {item.icon}
                     </span>
@@ -417,7 +417,7 @@ export default function App() {
                   onSelectMode={(m) =>
                     setSelectedMode((prev) => (prev === m ? null : m))
                   }
-                  className="h-[320px] sm:h-[420px] lg:h-[calc(100vh-120px)] min-h-[300px] lg:min-h-[500px] w-full rounded-2xl"
+                  className="h-[320px] sm:h-[420px] lg:h-[calc(100vh-120px)] min-h-[300px] lg:min-h-[500px] w-full"
                 />
               </div>
             </div>

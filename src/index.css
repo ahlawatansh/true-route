@@ -202,14 +202,20 @@
 }
 
 .tr-map-osm-dark .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(196deg) brightness(0.76) contrast(1.16) saturate(0.45);
+  filter: invert(1) hue-rotate(196deg) brightness(0.68) contrast(1.18) saturate(0.38);
 }
 
-/* Soft outer blur halo blending the map cleanly into #03050a without blurring inside */
-.tr-map-outer-blur {
+/* Soft minimalist dissolve blend into the #03050a site background */
+.tr-map-blend-dark {
+  -webkit-mask-image: radial-gradient(ellipse 86% 84% at 50% 50%, #000 58%, rgba(0, 0, 0, 0.55) 82%, transparent 100%);
+  mask-image: radial-gradient(ellipse 86% 84% at 50% 50%, #000 58%, rgba(0, 0, 0, 0.55) 82%, transparent 100%);
+}
+
+.tr-map-vignette {
   box-shadow:
-    0 0 60px 24px rgba(3, 5, 10, 0.9),
-    0 0 110px 40px rgba(37, 99, 235, 0.08);
+    inset 0 0 84px 36px #03050a,
+    inset 0 0 30px 14px rgba(3, 5, 10, 0.88);
+  backdrop-filter: blur(0.4px);
 }
 
 .tr-map-dark .leaflet-control-zoom {

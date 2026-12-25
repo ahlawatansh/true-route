@@ -99,12 +99,12 @@ export const AddressInput: React.FC<AddressInputProps> = ({
   return (
     <div ref={containerRef} className="relative flex-1 min-w-0">
       <div
-        className={`flex items-center gap-1.5 h-11 pl-3.5 pr-1.5 rounded-xl bg-white/[0.045] border transition-colors ${
+        className={`flex items-center gap-1.5 h-11 pl-3.5 pr-1.5 rounded-xl bg-[#080c18]/75 backdrop-blur-md border transition-colors ${
           pinActive
-            ? 'border-blue-400/70 bg-blue-500/[0.07]'
+            ? 'border-blue-400/45 bg-[#080c18]/92'
             : open
-            ? 'border-blue-500/65 bg-white/[0.07]'
-            : 'border-white/10 hover:border-white/22'
+            ? 'border-white/20 bg-[#080c18]/92'
+            : 'border-white/[0.08] hover:border-white/[0.15]'
         }`}
         onClick={() => {
           inputRef.current?.focus();
@@ -169,7 +169,7 @@ export const AddressInput: React.FC<AddressInputProps> = ({
       </div>
 
       {open && query.trim().length >= 2 && (!value || query.trim() !== value.label) && (
-        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-xl bg-[#0a0f1d]/98 border border-white/12 shadow-[0_18px_48px_rgba(0,0,0,0.75)] backdrop-blur-xl overflow-hidden">
+        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-xl bg-[#080c18]/96 border border-white/[0.09] shadow-[0_18px_48px_rgba(0,0,0,0.72)] backdrop-blur-xl overflow-hidden">
           {loading && results.length === 0 ? (
             <div className="px-3.5 py-3 text-xs text-slate-400">
               Searching exact addresses…

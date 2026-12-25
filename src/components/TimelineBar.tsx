@@ -34,7 +34,7 @@ export const TimelineBar: React.FC<TimelineBarProps> = ({
       <div className="flex items-center gap-2">
         <span
           title="Source"
-          className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white/14 text-[9px] font-bold text-slate-100 shrink-0"
+          className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white/[0.08] text-[9px] font-semibold text-slate-300 shrink-0"
         >
           S
         </span>
@@ -64,7 +64,7 @@ export const TimelineBar: React.FC<TimelineBarProps> = ({
             </div>
             <span
               title={`Destination · ${formatDuration(totalMinutes)}`}
-              className="ml-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-sky-400/25 border border-sky-400/55 text-[9px] font-bold text-sky-200 shrink-0"
+              className="ml-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-500/15 border border-blue-400/35 text-[9px] font-semibold text-blue-300 shrink-0"
             >
               D
             </span>
@@ -77,7 +77,7 @@ export const TimelineBar: React.FC<TimelineBarProps> = ({
         {segments.map((seg) => (
           <span
             key={`${seg.key}-${seg.label}-chip`}
-            className="inline-flex items-center gap-1 rounded-md bg-white/[0.04] px-2 py-0.5 text-[11px] text-slate-400"
+            className="inline-flex items-center gap-1 rounded-full bg-white/[0.03] border border-white/[0.05] px-2 py-0.5 text-[11px] text-slate-400"
           >
             <span className={`w-1.5 h-1.5 rounded-full ${KIND_COLOR[seg.kind]}`} />
             <span>{seg.label}</span>

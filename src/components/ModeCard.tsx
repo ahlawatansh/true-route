@@ -27,26 +27,18 @@ const MODE_GRADIENT: Record<TravelMode, string> = {
   walk: 'icon-grad-walk',
 };
 
-const MODE_BOX_BG: Record<TravelMode, string> = {
-  flight: 'linear-gradient(135deg, rgba(248,250,252,0.14), rgba(147,197,253,0.08))',
-  train: 'linear-gradient(135deg, rgba(34,211,238,0.18), rgba(2,132,199,0.08))',
-  bus: 'linear-gradient(135deg, rgba(167,139,250,0.18), rgba(99,102,241,0.08))',
-  car: 'linear-gradient(135deg, rgba(56,189,248,0.18), rgba(59,130,246,0.08))',
-  walk: 'linear-gradient(135deg, rgba(52,211,153,0.18), rgba(16,185,129,0.08))',
-};
-
 const BADGE_META: Record<WinnerBadge, { label: string; classes: string }> = {
   'best-value': {
     label: 'Best',
-    classes: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+    classes: 'bg-blue-500/12 text-blue-300 border-blue-400/25',
   },
   fastest: {
     label: 'Fastest',
-    classes: 'bg-white/10 text-white border-white/20',
+    classes: 'bg-white/[0.06] text-slate-200 border-white/12',
   },
   cheapest: {
     label: 'Cheapest',
-    classes: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+    classes: 'bg-emerald-500/10 text-emerald-300 border-emerald-400/20',
   },
 };
 
@@ -64,10 +56,10 @@ export const ModeCard: React.FC<ModeCardProps> = ({
       onMouseEnter={() => onHover(result.mode)}
       onMouseLeave={() => onHover(null)}
       onClick={() => onSelect(result.mode)}
-      className={`rounded-2xl border transition-all duration-200 ${
+      className={`rounded-2xl border backdrop-blur-md transition-all duration-200 ${
         isSelected
-          ? 'bg-white/[0.06] border-sky-400/55 shadow-[0_10px_30px_rgba(0,0,0,0.35)]'
-          : 'bg-white/[0.028] border-white/10 hover:border-white/22 hover:bg-white/[0.045]'
+          ? 'bg-[#0b1120]/90 border-blue-400/40'
+          : 'bg-[#080c18]/68 border-white/[0.08] hover:border-white/[0.14] hover:bg-[#080c18]/85'
       }`}
     >
       <div className="p-4 space-y-3.5">
@@ -76,8 +68,8 @@ export const ModeCard: React.FC<ModeCardProps> = ({
             <div
               className="flex items-center justify-center w-8 h-8 rounded-lg border shrink-0"
               style={{
-                background: MODE_BOX_BG[result.mode],
-                borderColor: `${result.color}32`,
+                background: 'rgba(255,255,255,0.03)',
+                borderColor: 'rgba(255,255,255,0.08)',
               }}
             >
               <span

@@ -31,7 +31,7 @@ export const ShareVerdict: React.FC<ShareVerdictProps> = ({ onShareUrl }) => {
       onClick={handleCopy}
       title={copied ? 'Link copied' : 'Copy shareable link'}
       aria-label={copied ? 'Link copied' : 'Copy shareable link'}
-      className="flex items-center justify-center w-11 h-11 rounded-xl bg-white/[0.045] border border-white/10 hover:border-blue-500/50 text-slate-300 hover:text-white transition-all shrink-0"
+      className="flex items-center justify-center w-11 h-11 rounded-xl bg-[#080c18]/75 backdrop-blur-md border border-white/[0.08] hover:border-white/[0.16] text-slate-300 hover:text-white transition-all shrink-0"
     >
       <span
         className={`material-symbols-rounded text-[13px] ${
