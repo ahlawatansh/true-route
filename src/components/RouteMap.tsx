@@ -217,41 +217,16 @@ export const RouteMap: React.FC<RouteMapProps> = ({
 
   const liveIcon = useMemo(() => createLiveGpsIcon(), []);
 
-  const resolveIpLocation = async (): Promise<boolean> => {
-    try {
-      const controller = new AbortController();
-      const timer = window.setTimeout(() => controller.abort(), 5000);
-      const res = await fetch('https://ipwho.is/', { signal: controller.signal });
-      window.clearTimeout(timer);
-      if (!res.ok) return false;
-      const data = await res.json();
-      if (!data?.success) return false;
-      const lat = Number(data.latitude);
-      const lng = Number(data.longitude);
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
-      setLiveCoords([lat, lng]);
-      onUseLiveLocation(lat, lng);
-      setLocError('Approximate location — drag pin to fine-tune');
-      window.setTimeout(() => setLocError(null), 4000);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-
-  const handleLiveLocation = async () => {
+  const handleLiveLocation = () => {
     setLocError(null);
-    setLocating(true);
 
     if (!navigator.geolocation) {
-      const ok = await resolveIpLocation();
-      setLocating(false);
-      if (!ok) {
-        setLocError('Location unavailable — drop your pin on the map');
-        window.setTimeout(() => setLocError(null), 4000);
-      }
+      setLocError('Location unavailable — search or drop your pin');
+      window.setTimeout(() => setLocError(null), 4000);
       return;
     }
+
+    setLocating(true);
 
     let finished = false;
     let watchId: number | null = null;
@@ -262,15 +237,10 @@ export const RouteMap: React.FC<RouteMapProps> = ({
       }
     };
 
-    const fail = async (msg: string, allowIpFallback: boolean) => {
+    const fail = (msg: string) => {
       if (finished) return;
       finished = true;
       cleanup();
-      if (allowIpFallback) {
-        const ok = await resolveIpLocation();
-        setLocating(false);
-        if (ok) return;
-      }
       setLocating(false);
       setLocError(msg);
       window.setTimeout(() => setLocError(null), 4500);
@@ -286,11 +256,11 @@ export const RouteMap: React.FC<RouteMapProps> = ({
       onUseLiveLocation(latitude, longitude);
     };
 
-    // Tier 2: browser Wi-Fi/network watchPosition
+    // Tier 2: browser Wi-Fi/network watchPosition (no inaccurate IP fallback)
     const startWifiWatch = () => {
       const hardTimer = window.setTimeout(() => {
-        void fail('Location unavailable — drop your pin on the map', true);
-      }, 5000);
+        fail('Location unavailable — search or drop your pin');
+      }, 6000);
 
       watchId = navigator.geolocation.watchPosition(
         (pos) => {
@@ -300,10 +270,10 @@ export const RouteMap: React.FC<RouteMapProps> = ({
         (watchErr) => {
           if (watchErr.code === watchErr.PERMISSION_DENIED) {
             window.clearTimeout(hardTimer);
-            void fail('Location permission denied — allow in site settings', false);
+            fail('Location permission denied — allow in site settings');
           }
         },
-        { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
+        { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
       );
     };
 
@@ -312,12 +282,12 @@ export const RouteMap: React.FC<RouteMapProps> = ({
       succeed,
       (err) => {
         if (err.code === err.PERMISSION_DENIED) {
-          void fail('Location permission denied — allow in site settings', false);
+          fail('Location permission denied — allow in site settings');
           return;
         }
         startWifiWatch();
       },
-      { enableHighAccuracy: true, timeout: 5000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }
     );
   };
 
